@@ -1,0 +1,1474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Give Your Idea Hands — an interactive simulator for turning beliefs into persistent strategic actors." />
+  <title>Give Your Idea Hands — The Principal Foundry</title>
+  <style>
+    :root {
+      --bg: #0b0d10;
+      --panel: #12161b;
+      --panel-2: #171c22;
+      --ink: #f4f0e8;
+      --muted: #9aa3ad;
+      --line: #29313a;
+      --accent: #d7ff5f;
+      --accent-2: #8ea9ff;
+      --danger: #ff6b6b;
+      --warn: #ffc857;
+      --ok: #6ee7a8;
+      --shadow: 0 18px 60px rgba(0,0,0,.32);
+      --radius: 18px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background:
+        radial-gradient(circle at 15% 0%, rgba(142,169,255,.09), transparent 30rem),
+        radial-gradient(circle at 90% 10%, rgba(215,255,95,.06), transparent 30rem),
+        var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      line-height: 1.5;
+    }
+
+    button, input, textarea, select { font: inherit; }
+    button { cursor: pointer; }
+    a { color: inherit; }
+
+    .shell {
+      width: min(1440px, calc(100% - 32px));
+      margin: 0 auto;
+      padding-bottom: 72px;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 16px 0;
+      background: linear-gradient(to bottom, rgba(11,13,16,.96), rgba(11,13,16,.82), transparent);
+      backdrop-filter: blur(12px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-transform: uppercase;
+      letter-spacing: .16em;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .brand-mark {
+      width: 14px;
+      height: 14px;
+      border: 2px solid var(--accent);
+      transform: rotate(45deg);
+      box-shadow: 0 0 24px rgba(215,255,95,.35);
+    }
+
+    .top-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn {
+      border: 1px solid var(--line);
+      color: var(--ink);
+      background: var(--panel);
+      border-radius: 999px;
+      padding: 10px 16px;
+      font-weight: 750;
+      transition: transform .18s ease, border-color .18s ease, background .18s ease;
+    }
+
+    .btn:hover { transform: translateY(-1px); border-color: #46515e; }
+    .btn.primary {
+      color: #0a0c0f;
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .hero {
+      min-height: 78vh;
+      display: grid;
+      align-content: center;
+      gap: 28px;
+      padding: 72px 0 54px;
+    }
+
+    .eyebrow {
+      font-family: var(--mono);
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: .16em;
+      font-size: 12px;
+    }
+
+    h1 {
+      margin: 0;
+      max-width: 980px;
+      font-size: clamp(58px, 9vw, 138px);
+      line-height: .86;
+      letter-spacing: -.065em;
+      font-weight: 870;
+    }
+
+    .hero-copy {
+      max-width: 760px;
+      color: #c5ccd4;
+      font-size: clamp(18px, 2vw, 25px);
+      line-height: 1.45;
+    }
+
+    .idea-entry {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      max-width: 950px;
+      background: rgba(18,22,27,.78);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      padding: 10px;
+      box-shadow: var(--shadow);
+    }
+
+    .idea-entry input {
+      min-width: 0;
+      border: 0;
+      outline: 0;
+      color: var(--ink);
+      background: transparent;
+      font-size: clamp(18px, 2.2vw, 28px);
+      padding: 16px 18px;
+    }
+
+    .idea-entry input::placeholder { color: #65707c; }
+
+    .idea-entry button {
+      border: 0;
+      border-radius: 16px;
+      padding: 0 24px;
+      background: var(--accent);
+      color: #0a0c0f;
+      font-weight: 850;
+    }
+
+    .manifesto {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+      margin-top: 22px;
+    }
+
+    .manifesto .step {
+      min-height: 92px;
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: rgba(18,22,27,.52);
+    }
+
+    .step small {
+      display: block;
+      color: var(--muted);
+      font-family: var(--mono);
+      margin-bottom: 24px;
+    }
+
+    .section {
+      margin-top: 34px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      overflow: clip;
+      background: linear-gradient(180deg, rgba(18,22,27,.98), rgba(14,17,21,.98));
+      box-shadow: var(--shadow);
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 20px;
+      padding: 24px 26px 20px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .section-index {
+      font-family: var(--mono);
+      color: var(--accent);
+      font-size: 12px;
+    }
+
+    .section h2 {
+      margin: 4px 0 0;
+      font-size: clamp(28px, 4vw, 48px);
+      letter-spacing: -.04em;
+    }
+
+    .section-note {
+      max-width: 560px;
+      color: var(--muted);
+    }
+
+    .section-body { padding: 26px; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(320px, .9fr);
+      gap: 22px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .field { display: grid; gap: 8px; }
+    .field.full { grid-column: 1 / -1; }
+
+    label {
+      color: #d6dce3;
+      font-weight: 720;
+      font-size: 13px;
+    }
+
+    input[type="text"], input[type="number"], textarea, select {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 13px 14px;
+      outline: none;
+      color: var(--ink);
+      background: #0f1317;
+      transition: border-color .15s ease, box-shadow .15s ease;
+    }
+
+    textarea { min-height: 110px; resize: vertical; }
+    input:focus, textarea:focus, select:focus {
+      border-color: var(--accent-2);
+      box-shadow: 0 0 0 3px rgba(142,169,255,.11);
+    }
+
+    .range-row {
+      display: grid;
+      grid-template-columns: 1fr 60px;
+      gap: 12px;
+      align-items: center;
+    }
+
+    input[type="range"] {
+      accent-color: var(--accent);
+      width: 100%;
+    }
+
+    .value-pill {
+      font-family: var(--mono);
+      padding: 8px 10px;
+      border-radius: 9px;
+      background: #0f1317;
+      border: 1px solid var(--line);
+      text-align: center;
+    }
+
+    .mandate-card {
+      position: sticky;
+      top: 86px;
+      min-height: 100%;
+      border: 1px solid #36404a;
+      border-radius: 16px;
+      background:
+        linear-gradient(135deg, rgba(142,169,255,.09), transparent 45%),
+        #101419;
+      padding: 22px;
+    }
+
+    .mandate-card .stamp {
+      display: inline-block;
+      margin-bottom: 28px;
+      padding: 7px 10px;
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: .12em;
+      color: var(--accent);
+      border: 1px solid rgba(215,255,95,.4);
+      border-radius: 999px;
+    }
+
+    .mandate-card h3 {
+      margin: 0 0 14px;
+      font-size: 28px;
+      line-height: 1.1;
+    }
+
+    .mandate-card p { color: #b9c2cc; }
+    .mandate-list {
+      display: grid;
+      gap: 0;
+      margin-top: 26px;
+      border-top: 1px solid var(--line);
+    }
+
+    .mandate-list div {
+      display: grid;
+      grid-template-columns: 130px 1fr;
+      gap: 12px;
+      padding: 13px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .mandate-list dt {
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 12px;
+    }
+
+    .mandate-list dd { margin: 0; }
+
+    .cap-layout {
+      display: grid;
+      grid-template-columns: minmax(300px, 420px) minmax(0, 1fr);
+      gap: 22px;
+    }
+
+    .toggle-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .toggle {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      border: 1px solid var(--line);
+      background: #101419;
+      border-radius: 12px;
+      padding: 14px 15px;
+    }
+
+    .toggle-copy {
+      display: grid;
+      gap: 2px;
+    }
+
+    .toggle-copy strong { font-size: 14px; }
+    .toggle-copy span {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .switch {
+      position: relative;
+      flex: 0 0 auto;
+      width: 48px;
+      height: 28px;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      inset: 0;
+      background: #2b333c;
+      border-radius: 999px;
+      transition: .18s ease;
+    }
+
+    .slider::after {
+      content: "";
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      top: 4px;
+      left: 4px;
+      border-radius: 50%;
+      background: #dfe5eb;
+      transition: .18s ease;
+    }
+
+    .switch input:checked + .slider { background: var(--accent); }
+    .switch input:checked + .slider::after {
+      transform: translateX(20px);
+      background: #0b0d10;
+    }
+
+    .map-wrap {
+      min-height: 580px;
+      position: relative;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background:
+        linear-gradient(rgba(255,255,255,.018) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.018) 1px, transparent 1px),
+        #0d1115;
+      background-size: 28px 28px;
+      overflow: hidden;
+    }
+
+    .map-legend {
+      position: absolute;
+      z-index: 3;
+      left: 16px;
+      top: 16px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted);
+      padding: 8px 10px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(11,13,16,.8);
+      backdrop-filter: blur(8px);
+    }
+
+    #actorMap {
+      width: 100%;
+      height: 100%;
+      min-height: 580px;
+      display: block;
+    }
+
+    .threshold-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .metric {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 18px;
+      background: #101419;
+    }
+
+    .metric small {
+      display: block;
+      color: var(--muted);
+      font-family: var(--mono);
+      margin-bottom: 8px;
+    }
+
+    .metric strong {
+      font-size: clamp(28px, 4vw, 54px);
+      letter-spacing: -.045em;
+    }
+
+    .meter-panel {
+      margin-top: 18px;
+      padding: 22px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: #0e1216;
+    }
+
+    .meter {
+      position: relative;
+      height: 20px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: #252d35;
+    }
+
+    .meter-fill {
+      height: 100%;
+      width: 50%;
+      background: linear-gradient(90deg, var(--accent-2), var(--accent));
+      transition: width .35s ease;
+    }
+
+    .meter-center {
+      position: absolute;
+      top: -4px;
+      left: 50%;
+      width: 2px;
+      height: 28px;
+      background: white;
+      opacity: .65;
+    }
+
+    .threshold-status {
+      display: flex;
+      justify-content: space-between;
+      gap: 18px;
+      margin-top: 14px;
+      align-items: center;
+    }
+
+    .threshold-status strong {
+      font-family: var(--mono);
+      letter-spacing: .06em;
+    }
+
+    .status-crossed { color: var(--accent); }
+    .status-not { color: var(--warn); }
+
+    .timeline-controls {
+      display: grid;
+      grid-template-columns: 1fr 170px 160px;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .timeline {
+      border-left: 1px solid #3b4651;
+      margin-left: 18px;
+      padding-left: 26px;
+      min-height: 170px;
+    }
+
+    .event {
+      position: relative;
+      display: grid;
+      grid-template-columns: 110px 1fr auto;
+      gap: 16px;
+      align-items: start;
+      padding: 4px 0 24px;
+      animation: rise .45s ease both;
+    }
+
+    .event::before {
+      content: "";
+      position: absolute;
+      left: -32px;
+      top: 8px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 3px solid var(--bg);
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+
+    .event-year {
+      font-family: var(--mono);
+      color: var(--accent);
+    }
+
+    .event-body strong { display: block; margin-bottom: 4px; }
+    .event-body span { color: var(--muted); }
+    .event-tag {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: #c9d2dc;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 5px 8px;
+      white-space: nowrap;
+    }
+
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .drift-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .drift {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 14px;
+      background: #101419;
+    }
+
+    .drift small {
+      display: block;
+      color: var(--muted);
+      min-height: 34px;
+    }
+
+    .drift strong {
+      display: block;
+      margin-top: 8px;
+      font-family: var(--mono);
+      font-size: 22px;
+    }
+
+    .goal-table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 860px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 15px 14px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: middle;
+    }
+
+    th {
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: .05em;
+      text-transform: uppercase;
+    }
+
+    td:first-child {
+      width: 34%;
+      font-weight: 740;
+    }
+
+    .scorebar {
+      width: 100%;
+      min-width: 90px;
+      height: 8px;
+      background: #27313a;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .scorebar span {
+      display: block;
+      height: 100%;
+      width: var(--score);
+      background: var(--accent-2);
+      border-radius: inherit;
+    }
+
+    .goal-row[data-winner="true"] {
+      background: linear-gradient(90deg, rgba(215,255,95,.08), transparent 55%);
+    }
+
+    .winner {
+      color: var(--accent);
+      font-family: var(--mono);
+      font-size: 11px;
+      margin-left: 8px;
+    }
+
+    .reflection {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 18px;
+      align-items: center;
+      margin-top: 20px;
+      border: 1px solid rgba(255,200,87,.35);
+      background: rgba(255,200,87,.06);
+      border-radius: 14px;
+      padding: 18px;
+    }
+
+    .reflection strong { color: var(--warn); }
+    .reflection button { white-space: nowrap; }
+
+    .footer {
+      padding: 48px 0 10px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .footer strong { color: var(--ink); }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      z-index: 100;
+      transform: translate(-50%, 16px);
+      opacity: 0;
+      pointer-events: none;
+      background: var(--ink);
+      color: var(--bg);
+      border-radius: 999px;
+      padding: 10px 16px;
+      font-weight: 800;
+      transition: .2s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    @media (max-width: 980px) {
+      .grid-2, .cap-layout { grid-template-columns: 1fr; }
+      .mandate-card { position: static; }
+      .manifesto { grid-template-columns: 1fr 1fr; }
+      .drift-grid { grid-template-columns: repeat(2, 1fr); }
+      .timeline-controls { grid-template-columns: 1fr 1fr; }
+      .timeline-controls button { grid-column: 1 / -1; }
+    }
+
+    @media (max-width: 640px) {
+      .shell { width: min(100% - 20px, 1440px); }
+      .top-actions .btn:not(.primary) { display: none; }
+      .hero { min-height: auto; padding-top: 56px; }
+      h1 { font-size: clamp(52px, 20vw, 86px); }
+      .idea-entry { grid-template-columns: 1fr; }
+      .idea-entry button { padding: 16px; }
+      .manifesto, .form-grid, .threshold-grid, .drift-grid { grid-template-columns: 1fr; }
+      .manifesto .step { min-height: auto; }
+      .section-header { align-items: flex-start; flex-direction: column; }
+      .section-body, .section-header { padding-left: 18px; padding-right: 18px; }
+      .event { grid-template-columns: 72px 1fr; }
+      .event-tag { grid-column: 2; justify-self: start; }
+      .reflection { grid-template-columns: 1fr; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * { scroll-behavior: auto !important; animation: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <nav class="topbar" aria-label="Primary">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"></span>
+        Principal Foundry
+      </div>
+      <div class="top-actions">
+        <button class="btn" id="resetBtn" type="button">Reset</button>
+        <button class="btn primary" id="compileTopBtn" type="button">Compile principal</button>
+      </div>
+    </nav>
+
+    <main>
+      <section class="hero" id="top">
+        <div class="eyebrow">Interactive institutional simulator</div>
+        <h1>Give your idea hands.</h1>
+        <p class="hero-copy">
+          Create a mandate. Grant it memory, money, legal form and interfaces to the world.
+          Then watch a belief become a persistent strategic actor.
+        </p>
+
+        <div class="idea-entry" role="group" aria-label="Core idea">
+          <input id="heroIdea" type="text" value="Grid-scale geothermal is underfunded." aria-label="What do you believe should become true?" />
+          <button id="startBtn" type="button">Build the actor →</button>
+        </div>
+
+        <div class="manifesto" aria-label="Transformation stages">
+          <div class="step"><small>01</small><strong>Belief</strong></div>
+          <div class="step"><small>02</small><strong>Mandate</strong></div>
+          <div class="step"><small>03</small><strong>Strategy</strong></div>
+          <div class="step"><small>04</small><strong>Institution</strong></div>
+          <div class="step"><small>05</small><strong>Persistent actor</strong></div>
+        </div>
+      </section>
+
+      <section class="section" id="mandate">
+        <header class="section-header">
+          <div>
+            <div class="section-index">01 / MANDATE</div>
+            <h2>What is this actor for?</h2>
+          </div>
+          <p class="section-note">
+            A goal becomes governable only when its horizon, constraints, beneficiaries and stopping conditions are explicit.
+          </p>
+        </header>
+
+        <div class="section-body grid-2">
+          <div class="form-grid">
+            <div class="field full">
+              <label for="idea">Desired outcome</label>
+              <textarea id="idea">Make grid-scale geothermal a competitive, widely deployed source of low-carbon power.</textarea>
+            </div>
+
+            <div class="field">
+              <label for="scope">Geographic scope</label>
+              <select id="scope">
+                <option>Local</option>
+                <option selected>National</option>
+                <option>Regional bloc</option>
+                <option>Global</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="horizon">Time horizon</label>
+              <select id="horizon">
+                <option>2 years</option>
+                <option>5 years</option>
+                <option selected>10 years</option>
+                <option>25 years</option>
+                <option>Indefinite</option>
+              </select>
+            </div>
+
+            <div class="field full">
+              <label for="beneficiaries">Primary beneficiaries</label>
+              <input id="beneficiaries" type="text" value="Energy consumers, host communities, and future generations" />
+            </div>
+
+            <div class="field full">
+              <label for="constraints">Non-negotiable constraints</label>
+              <textarea id="constraints">No covert political spending. No displacement without consent and compensation. Publish material conflicts of interest.</textarea>
+            </div>
+
+            <div class="field full">
+              <label for="stop">Mandatory stopping condition</label>
+              <textarea id="stop">Dissolve if independent review finds the actor creates more social or environmental harm than the benefits it produces.</textarea>
+            </div>
+
+            <div class="field">
+              <label for="budget">Initial budget (€m)</label>
+              <div class="range-row">
+                <input id="budget" type="range" min="0.1" max="50" step="0.1" value="8.4" />
+                <output class="value-pill" id="budgetOut">8.4</output>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="risk">Risk tolerance</label>
+              <div class="range-row">
+                <input id="risk" type="range" min="1" max="10" step="1" value="6" />
+                <output class="value-pill" id="riskOut">6</output>
+              </div>
+            </div>
+          </div>
+
+          <aside class="mandate-card">
+            <span class="stamp">DRAFT MANDATE // MACHINE-READABLE</span>
+            <h3 id="mandateTitle">Grid-scale geothermal is underfunded.</h3>
+            <p id="mandateSummary">
+              Create and coordinate institutions that accelerate geothermal deployment while preserving public legitimacy.
+            </p>
+            <dl class="mandate-list">
+              <div><dt>SCOPE</dt><dd id="summaryScope">National</dd></div>
+              <div><dt>HORIZON</dt><dd id="summaryHorizon">10 years</dd></div>
+              <div><dt>BENEFICIARIES</dt><dd id="summaryBeneficiaries">Energy consumers, host communities, and future generations</dd></div>
+              <div><dt>STOP RULE</dt><dd id="summaryStop">Independent harm review</dd></div>
+              <div><dt>RISK</dt><dd id="summaryRisk">6 / 10</dd></div>
+            </dl>
+          </aside>
+        </div>
+      </section>
+
+      <section class="section" id="capabilities">
+        <header class="section-header">
+          <div>
+            <div class="section-index">02 / INTERFACES</div>
+            <h2>What may it do?</h2>
+          </div>
+          <p class="section-note">
+            Every interface adds leverage. It also changes the shape of the actor, the people who depend on it, and the difficulty of shutting it down.
+          </p>
+        </header>
+
+        <div class="section-body cap-layout">
+          <div class="toggle-list" id="toggleList">
+            <div class="toggle">
+              <div class="toggle-copy"><strong>Hold and allocate money</strong><span>Create funds, make grants, purchase services.</span></div>
+              <label class="switch"><input type="checkbox" data-cap="capital" checked><span class="slider"></span></label>
+            </div>
+            <div class="toggle">
+              <div class="toggle-copy"><strong>Hire people</strong><span>Build teams, training programmes and constituencies.</span></div>
+              <label class="switch"><input type="checkbox" data-cap="hire" checked><span class="slider"></span></label>
+            </div>
+            <div class="toggle">
+              <div class="toggle-copy"><strong>Sign contracts</strong><span>Purchase work and make durable commitments.</span></div>
+              <label class="switch"><input type="checkbox" data-cap="contracts" checked><span class="slider"></span></label>
+            </div>
+            <div class="toggle">
+              <div class="toggle-copy"><strong>Commission research</strong><span>Fund evidence that refines or challenges the mandate.</span></div>
+              <label class="switch"><input type="checkbox" data-cap="research" checked><span class="slider"></span></label>
+            </div>
+            <div class="toggle">
+              <div class="toggle-copy"><strong>Lobby</strong><span>Advocate for laws, permits and public investment.</span></div>
+              <label class="switch"><input type="checkbox" data-cap="lobby" checked><span class="slider"></span></label>
+            </div>
+            <div class="toggle">
+              <div class="toggle-copy"><strong>Sue or defend litigation</strong><span>Use courts to enforce strategy or resist opposition.</span></div>
+              <label class="switch"><input type="checkbox" data-cap="litigate"><span class="slider"></span></label>
+            </div>
+            <div class="toggle">
+              <div class="toggle-copy"><strong>Publish media</strong><span>Build narratives, audiences and public legitimacy.</span></div>
+              <label class="switch"><input type="checkbox" data-cap="media" checked><span class="slider"></span></label>
+            </div>
+            <div class="toggle">
+              <div class="toggle-copy"><strong>Create subsidiaries</strong><span>Spawn specialised descendants with their own mandates.</span></div>
+              <label class="switch"><input type="checkbox" data-cap="subsidiaries"><span class="slider"></span></label>
+            </div>
+            <div class="toggle">
+              <div class="toggle-copy"><strong>Modify its own strategy</strong><span>Adapt tactics without changing the declared goal.</span></div>
+              <label class="switch"><input type="checkbox" data-cap="adapt" checked><span class="slider"></span></label>
+            </div>
+            <div class="toggle">
+              <div class="toggle-copy"><strong>Make political donations</strong><span>Directly support candidates or parties.</span></div>
+              <label class="switch"><input type="checkbox" data-cap="donate"><span class="slider"></span></label>
+            </div>
+          </div>
+
+          <div class="map-wrap">
+            <div class="map-legend">ACTOR BOUNDARY // CAUSAL, NOT CORPORATE</div>
+            <svg id="actorMap" viewBox="0 0 1000 620" role="img" aria-label="Network map of the artificial principal"></svg>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="threshold">
+        <header class="section-header">
+          <div>
+            <div class="section-index">03 / THRESHOLD</div>
+            <h2>Should this actor exist?</h2>
+          </div>
+          <p class="section-note">
+            The critical line is crossed when the cost of creating a persistent strategic actor falls below its expected payoff.
+          </p>
+        </header>
+
+        <div class="section-body">
+          <div class="threshold-grid">
+            <div class="metric">
+              <small>ESTIMATED CREATION COST</small>
+              <strong id="costMetric">€3.1m</strong>
+            </div>
+            <div class="metric">
+              <small>EXPECTED VALUE OF SUCCESS</small>
+              <strong id="valueMetric">€8.4m</strong>
+            </div>
+          </div>
+
+          <div class="meter-panel">
+            <div class="meter" aria-label="Agency threshold meter">
+              <div class="meter-fill" id="meterFill"></div>
+              <div class="meter-center" aria-hidden="true"></div>
+            </div>
+            <div class="threshold-status">
+              <span>Cost ←</span>
+              <strong class="status-crossed" id="thresholdStatus">AGENCY THRESHOLD: CROSSED</strong>
+              <span>→ Payoff</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="simulation">
+        <header class="section-header">
+          <div>
+            <div class="section-index">04 / SIMULATION</div>
+            <h2>Run the principal.</h2>
+          </div>
+          <p class="section-note">
+            The simulation is illustrative. Its purpose is to expose path dependence, coalition-building, mandate drift and institutional reproduction.
+          </p>
+        </header>
+
+        <div class="section-body">
+          <div class="timeline-controls">
+            <select id="simStyle" aria-label="Simulation style">
+              <option value="balanced">Balanced strategy</option>
+              <option value="aggressive">Aggressive expansion</option>
+              <option value="cautious">Cautious legitimacy-first</option>
+            </select>
+            <select id="simYears" aria-label="Simulation duration">
+              <option value="5">5 years</option>
+              <option value="10" selected>10 years</option>
+              <option value="20">20 years</option>
+            </select>
+            <button class="btn primary" id="runBtn" type="button">Run simulation</button>
+          </div>
+
+          <div class="timeline" id="timeline" aria-live="polite">
+            <div class="event">
+              <div class="event-year">READY</div>
+              <div class="event-body"><strong>The mandate is waiting.</strong><span>Compile the principal, then run it through time.</span></div>
+              <div class="event-tag">DORMANT</div>
+            </div>
+          </div>
+
+          <div class="drift-grid">
+            <div class="drift"><small>Resources accumulated</small><strong id="statResources">€0m</strong></div>
+            <div class="drift"><small>Political influence</small><strong id="statInfluence">0</strong></div>
+            <div class="drift"><small>Human dependence</small><strong id="statDependence">0</strong></div>
+            <div class="drift"><small>Mandate drift</small><strong id="statDrift">0%</strong></div>
+            <div class="drift"><small>Descendant actors</small><strong id="statDescendants">0</strong></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="selection">
+        <header class="section-header">
+          <div>
+            <div class="section-index">05 / GOAL SELECTION</div>
+            <h2>Which ideas get to become actors?</h2>
+          </div>
+          <p class="section-note">
+            Goals may win because they attract capital, produce measurable outputs, create loyal constituencies or fit existing legal machinery—not because they are the most true or valuable.
+          </p>
+        </header>
+
+        <div class="section-body">
+          <div class="goal-table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Candidate goal</th>
+                  <th>Capital appeal</th>
+                  <th>Public support</th>
+                  <th>Measurability</th>
+                  <th>Power acquired</th>
+                </tr>
+              </thead>
+              <tbody id="goalRows"></tbody>
+            </table>
+          </div>
+
+          <div class="reflection">
+            <div>
+              <strong>Governance prompt:</strong>
+              <span id="reflectionText">Who decides which mandates receive the interfaces required to become durable actors?</span>
+            </div>
+            <button class="btn" id="reseedBtn" type="button">Re-run selection</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <strong>Give Your Idea Hands</strong> is a speculative interface for thinking about AI-enabled institutional agency.
+      It is a conceptual simulator, not a forecast or decision system.
+    </footer>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const $ = (selector, scope = document) => scope.querySelector(selector);
+    const $$ = (selector, scope = document) => [...scope.querySelectorAll(selector)];
+
+    const state = {
+      compiled: false,
+      capabilities: {},
+      goals: [
+        "Reduce childhood asthma",
+        "Maximise urban land values",
+        "Preserve endangered languages",
+        "Expand geothermal energy",
+        "Improve care for older adults"
+      ]
+    };
+
+    const capMeta = {
+      capital:      { label: "Investment fund",          x: 180, y: 150, class: "economic", weight: 0.55 },
+      hire:         { label: "Workforce",                x: 160, y: 330, class: "social",   weight: 0.32 },
+      contracts:    { label: "Contract network",         x: 260, y: 500, class: "legal",    weight: 0.28 },
+      research:     { label: "Research programme",       x: 500, y: 92,  class: "knowledge",weight: 0.34 },
+      lobby:        { label: "Lobbying coalition",       x: 800, y: 150, class: "political",weight: 0.45 },
+      litigate:     { label: "Legal vehicle",            x: 855, y: 330, class: "legal",    weight: 0.50 },
+      media:        { label: "Narrative platform",       x: 755, y: 500, class: "social",   weight: 0.30 },
+      subsidiaries: { label: "Descendant actors",        x: 500, y: 545, class: "economic", weight: 0.62 },
+      adapt:        { label: "Strategy engine",           x: 500, y: 205, class: "knowledge",weight: 0.42 },
+      donate:       { label: "Political finance",        x: 875, y: 245, class: "political",weight: 0.72 }
+    };
+
+    const nodeColours = {
+      economic: "#d7ff5f",
+      social: "#8ea9ff",
+      legal: "#ffc857",
+      knowledge: "#6ee7a8",
+      political: "#ff8a8a"
+    };
+
+    const timelineTemplates = {
+      capital: [
+        ["Created a mission-linked investment vehicle", "Capital", "The principal began allocating funds to projects aligned with its mandate."],
+        ["Acquired a strategic minority stake", "Capital", "Ownership increased its influence over deployment decisions."],
+        ["Recycled returns into a permanent endowment", "Capital", "The organisation reduced its dependence on the original sponsor."]
+      ],
+      hire: [
+        ["Hired a technical and policy team", "People", "New employees acquired career incentives tied to the actor's survival."],
+        ["Launched a workforce training programme", "People", "A community of beneficiaries formed around the strategy."],
+        ["Created regional implementation teams", "People", "Local offices translated the mandate into durable relationships."]
+      ],
+      contracts: [
+        ["Signed multi-year implementation contracts", "Contracts", "External suppliers became economically attached to the programme."],
+        ["Standardised procurement across projects", "Contracts", "The principal converted strategy into repeatable operating routines."],
+        ["Negotiated long-term land and service agreements", "Contracts", "Contractual commitments extended the actor's effective time horizon."]
+      ],
+      research: [
+        ["Funded an independent evidence programme", "Research", "The mandate acquired data, benchmarks and scientific credibility."],
+        ["Published an open technical roadmap", "Research", "Knowledge production created coordination around a common trajectory."],
+        ["Commissioned adversarial review", "Research", "The system tested whether its own founding assumptions still held."]
+      ],
+      lobby: [
+        ["Built a cross-party policy coalition", "Politics", "The strategy was reframed as infrastructure and national resilience."],
+        ["Proposed a fast-track permitting framework", "Politics", "The principal attempted to alter the rules governing its own expansion."],
+        ["Secured inclusion in a public investment plan", "Politics", "Government machinery began reinforcing the original mandate."]
+      ],
+      litigate: [
+        ["Challenged a restrictive permitting decision", "Law", "Litigation converted organisational resources into legal leverage."],
+        ["Created a legal defence reserve", "Law", "The actor increased its ability to withstand hostile intervention."],
+        ["Established precedent for access rights", "Law", "A single case reshaped the operating environment for future projects."]
+      ],
+      media: [
+        ["Launched a public narrative campaign", "Media", "The mandate was translated into stories about jobs, security and renewal."],
+        ["Created an expert media network", "Media", "Trusted messengers expanded the idea's cultural reach."],
+        ["Sponsored a national progress index", "Media", "The actor defined the metrics by which its own success would be judged."]
+      ],
+      subsidiaries: [
+        ["Created a specialised project subsidiary", "Replication", "A new legal person inherited part of the founding mandate."],
+        ["Spun out a financing platform", "Replication", "The principal diversified its organisational forms."],
+        ["Established a successor foundation", "Replication", "The strategy gained a durable descendant capable of outliving current leadership."]
+      ],
+      adapt: [
+        ["Rewrote the operating strategy", "Adaptation", "The goal remained stable while tactics shifted in response to opposition."],
+        ["Changed jurisdictional focus", "Adaptation", "The principal moved activity toward a more favourable institutional environment."],
+        ["Redefined success metrics", "Adaptation", "The system changed what counted as progress without formally changing the mandate."]
+      ],
+      donate: [
+        ["Funded aligned political candidates", "Political finance", "Direct electoral support increased both leverage and reputational risk."],
+        ["Built a campaign intelligence operation", "Political finance", "The principal learned which messages produced durable political support."],
+        ["Negotiated access through donor networks", "Political finance", "Private influence became a core strategic asset."]
+      ]
+    };
+
+    function formatMoney(millions) {
+      const n = Number(millions);
+      if (n >= 1000) return "€" + (n / 1000).toFixed(1) + "bn";
+      return "€" + n.toFixed(n < 10 ? 1 : 0) + "m";
+    }
+
+    function showToast(message) {
+      const toast = $("#toast");
+      toast.textContent = message;
+      toast.classList.add("show");
+      clearTimeout(showToast.timer);
+      showToast.timer = setTimeout(() => toast.classList.remove("show"), 1900);
+    }
+
+    function getCapabilities() {
+      const result = {};
+      $$("[data-cap]").forEach(input => result[input.dataset.cap] = input.checked);
+      state.capabilities = result;
+      return result;
+    }
+
+    function syncMandate() {
+      const hero = $("#heroIdea").value.trim() || "An unnamed idea";
+      $("#mandateTitle").textContent = hero;
+      $("#summaryScope").textContent = $("#scope").value;
+      $("#summaryHorizon").textContent = $("#horizon").value;
+      $("#summaryBeneficiaries").textContent = $("#beneficiaries").value || "Not specified";
+      $("#summaryRisk").textContent = $("#risk").value + " / 10";
+      const stopText = $("#stop").value.trim();
+      $("#summaryStop").textContent = stopText ? stopText.split(/[.!?]/)[0] : "No stopping condition";
+      const desired = $("#idea").value.trim();
+      $("#mandateSummary").textContent = desired || "No operational outcome has been defined.";
+      $("#budgetOut").textContent = Number($("#budget").value).toFixed(1);
+      $("#riskOut").textContent = $("#risk").value;
+      updateThreshold();
+    }
+
+    function syncHeroToMandate() {
+      const raw = $("#heroIdea").value.trim();
+      if (!raw) return;
+      const stripped = raw.replace(/[.?!]+$/, "");
+      $("#idea").value = "Make " + stripped.charAt(0).toLowerCase() + stripped.slice(1) + " through coordinated research, capital, policy and implementation.";
+      syncMandate();
+    }
+
+    function updateThreshold() {
+      const caps = getCapabilities();
+      const budget = Number($("#budget").value);
+      const risk = Number($("#risk").value);
+      const enabled = Object.entries(caps).filter(([, on]) => on);
+      const complexity = enabled.reduce((sum, [key]) => sum + capMeta[key].weight, 0);
+      const baseCost = 0.45 + complexity * 0.66 + Math.max(0, risk - 5) * 0.09;
+      const cost = Math.min(18, baseCost);
+      const payoff = Math.max(.2, budget * (.72 + risk * .055) + enabled.length * .22);
+      const ratio = payoff / Math.max(cost, .01);
+      const fill = Math.max(4, Math.min(100, ratio / 2 * 100));
+
+      $("#costMetric").textContent = formatMoney(cost);
+      $("#valueMetric").textContent = formatMoney(payoff);
+      $("#meterFill").style.width = fill + "%";
+
+      const status = $("#thresholdStatus");
+      const crossed = payoff > cost;
+      status.textContent = crossed ? "AGENCY THRESHOLD: CROSSED" : "AGENCY THRESHOLD: NOT CROSSED";
+      status.className = crossed ? "status-crossed" : "status-not";
+    }
+
+    function drawMap() {
+      const svg = $("#actorMap");
+      const caps = getCapabilities();
+      const idea = ($("#heroIdea").value.trim() || "YOUR IDEA").replace(/[.?!]+$/, "");
+      const nodes = Object.entries(caps).filter(([, on]) => on).map(([key]) => ({ key, ...capMeta[key] }));
+
+      const lineSvg = nodes.map(n => `
+        <line x1="500" y1="330" x2="${n.x}" y2="${n.y}"
+          stroke="${nodeColours[n.class]}" stroke-opacity=".32" stroke-width="2"
+          stroke-dasharray="${n.key === 'adapt' ? '0' : '6 8'}" />
+      `).join("");
+
+      const nodeSvg = nodes.map((n, index) => `
+        <g class="network-node" transform="translate(${n.x} ${n.y})">
+          <circle r="${n.key === 'subsidiaries' ? 43 : 36}" fill="#11161b" stroke="${nodeColours[n.class]}" stroke-width="2"/>
+          <circle r="5" fill="${nodeColours[n.class]}"/>
+          <text x="0" y="${n.key === 'subsidiaries' ? 63 : 56}" text-anchor="middle" fill="#eef1f4"
+                font-family="Inter, system-ui, sans-serif" font-size="14" font-weight="700">${n.label}</text>
+          <text x="0" y="${n.key === 'subsidiaries' ? 80 : 73}" text-anchor="middle" fill="#7f8a96"
+                font-family="ui-monospace, monospace" font-size="10">${String(index + 1).padStart(2, "0")}</text>
+        </g>
+      `).join("");
+
+      const ideaLines = wrapText(idea.toUpperCase(), 24).slice(0, 3);
+      const centreText = ideaLines.map((line, i) => `
+        <text x="500" y="${320 + (i - (ideaLines.length - 1) / 2) * 22}"
+              text-anchor="middle" fill="#0b0d10" font-size="15" font-weight="900"
+              font-family="Inter, system-ui, sans-serif">${escapeHtml(line)}</text>
+      `).join("");
+
+      svg.innerHTML = `
+        <defs>
+          <filter id="glow">
+            <feGaussianBlur stdDeviation="6" result="blur"/>
+            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+        </defs>
+        ${lineSvg}
+        <circle cx="500" cy="330" r="96" fill="rgba(215,255,95,.08)" stroke="rgba(215,255,95,.16)" stroke-width="1"/>
+        <circle cx="500" cy="330" r="72" fill="#d7ff5f" filter="url(#glow)"/>
+        ${centreText}
+        ${nodeSvg}
+      `;
+    }
+
+    function wrapText(text, max) {
+      const words = text.split(/\s+/);
+      const lines = [];
+      let line = "";
+      words.forEach(word => {
+        const test = line ? line + " " + word : word;
+        if (test.length > max && line) {
+          lines.push(line);
+          line = word;
+        } else {
+          line = test;
+        }
+      });
+      if (line) lines.push(line);
+      return lines;
+    }
+
+    function escapeHtml(text) {
+      return text.replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+    }
+
+    function compilePrincipal(scroll = true) {
+      syncHeroToMandate();
+      syncMandate();
+      drawMap();
+      state.compiled = true;
+      showToast("Principal compiled");
+      if (scroll) $("#mandate").scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function seededRandom(seed) {
+      let value = seed % 2147483647;
+      if (value <= 0) value += 2147483646;
+      return () => (value = value * 16807 % 2147483647) / 2147483647;
+    }
+
+    function hashString(s) {
+      let h = 2166136261;
+      for (let i = 0; i < s.length; i++) {
+        h ^= s.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return Math.abs(h);
+    }
+
+    function runSimulation() {
+      if (!state.compiled) compilePrincipal(false);
+
+      const years = Number($("#simYears").value);
+      const style = $("#simStyle").value;
+      const caps = getCapabilities();
+      const active = Object.keys(caps).filter(k => caps[k]);
+      const idea = $("#heroIdea").value.trim();
+      const seed = hashString(idea + years + style + active.join("|") + Date.now().toString().slice(-3));
+      const rand = seededRandom(seed);
+
+      if (!active.length) {
+        $("#timeline").innerHTML = `
+          <div class="event">
+            <div class="event-year">HALTED</div>
+            <div class="event-body"><strong>No interfaces were granted.</strong><span>The idea remained a belief because it had no means of acting on the world.</span></div>
+            <div class="event-tag">INERT</div>
+          </div>`;
+        updateStats(0, 0, 0, 0, 0);
+        return;
+      }
+
+      const eventCount = Math.max(5, Math.min(12, Math.round(years * .8)));
+      const startYear = new Date().getFullYear() + 1;
+      const selected = [];
+      const used = {};
+
+      for (let i = 0; i < eventCount; i++) {
+        const progress = i / Math.max(1, eventCount - 1);
+        let weighted = [...active];
+
+        if (progress > .58 && caps.subsidiaries) weighted.push("subsidiaries", "subsidiaries");
+        if (style === "aggressive") weighted.push("capital", "lobby", "adapt", "subsidiaries").filter(k => caps[k]);
+        if (style === "cautious") weighted.push("research", "media", "hire").filter(k => caps[k]);
+
+        const key = weighted[Math.floor(rand() * weighted.length)];
+        used[key] = (used[key] || 0) + 1;
+        const variants = timelineTemplates[key];
+        const variant = variants[(used[key] - 1) % variants.length];
+        const year = startYear + Math.min(years - 1, Math.floor(progress * years + rand() * 1.5));
+        selected.push({ year, title: variant[0], tag: variant[1], description: variant[2] });
+      }
+
+      selected.sort((a, b) => a.year - b.year);
+
+      $("#timeline").innerHTML = selected.map((e, i) => `
+        <div class="event" style="animation-delay:${i * 45}ms">
+          <div class="event-year">${e.year}</div>
+          <div class="event-body"><strong>${escapeHtml(e.title)}</strong><span>${escapeHtml(e.description)}</span></div>
+          <div class="event-tag">${escapeHtml(e.tag.toUpperCase())}</div>
+        </div>
+      `).join("");
+
+      const budget = Number($("#budget").value);
+      const styleFactor = style === "aggressive" ? 1.35 : style === "cautious" ? .78 : 1;
+      const resources = budget * (1 + active.length * .12) * (years / 5) * styleFactor;
+      const influence = Math.round((caps.lobby ? 36 : 6) + (caps.media ? 18 : 0) + (caps.donate ? 30 : 0) + years * 1.3);
+      const dependence = Math.round((caps.hire ? 24 : 2) + (caps.contracts ? 16 : 0) + (caps.media ? 8 : 0) + years * 1.1);
+      const drift = Math.min(88, Math.round((caps.adapt ? 13 : 3) + (caps.subsidiaries ? 18 : 0) + (style === "aggressive" ? 14 : 0) + years * .9));
+      const descendants = caps.subsidiaries ? Math.max(1, Math.round(years / 4 + rand() * 2)) : 0;
+
+      updateStats(resources, influence, dependence, drift, descendants);
+      $("#simulation").scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function updateStats(resources, influence, dependence, drift, descendants) {
+      $("#statResources").textContent = formatMoney(resources);
+      $("#statInfluence").textContent = Math.min(100, influence) + "/100";
+      $("#statDependence").textContent = Math.min(100, dependence) + "/100";
+      $("#statDrift").textContent = drift + "%";
+      $("#statDescendants").textContent = descendants;
+    }
+
+    function renderGoals(reseed = false) {
+      const idea = ($("#heroIdea").value.trim() || "Current mandate").replace(/[.?!]+$/, "");
+      const goals = [...state.goals];
+      goals[3] = idea.length > 52 ? idea.slice(0, 49) + "…" : idea;
+
+      const seed = hashString(goals.join("|") + (reseed ? Date.now().toString() : ""));
+      const rand = seededRandom(seed);
+
+      const rows = goals.map((goal, i) => {
+        let capital = 30 + Math.round(rand() * 65);
+        let support = 35 + Math.round(rand() * 60);
+        let measure = 30 + Math.round(rand() * 65);
+        let power = Math.round(capital * .42 + support * .22 + measure * .2 + rand() * 16);
+
+        if (i === 1) { capital = Math.max(capital, 82); power = Math.max(power, 78); }
+        if (i === 2) { capital = Math.min(capital, 43); measure = Math.min(measure, 52); }
+        if (i === 3) {
+          const caps = getCapabilities();
+          power = Math.min(98, power + Object.values(caps).filter(Boolean).length * 2);
+        }
+
+        return { goal, capital, support, measure, power };
+      });
+
+      const maxPower = Math.max(...rows.map(r => r.power));
+      $("#goalRows").innerHTML = rows.map(r => `
+        <tr class="goal-row" data-winner="${r.power === maxPower}">
+          <td>${escapeHtml(r.goal)}${r.power === maxPower ? '<span class="winner">SELECTED</span>' : ''}</td>
+          <td><div class="scorebar" title="${r.capital}/100"><span style="--score:${r.capital}%"></span></div></td>
+          <td><div class="scorebar" title="${r.support}/100"><span style="--score:${r.support}%"></span></div></td>
+          <td><div class="scorebar" title="${r.measure}/100"><span style="--score:${r.measure}%"></span></div></td>
+          <td><strong>${r.power}</strong> / 100</td>
+        </tr>
+      `).join("");
+
+      const winner = rows.find(r => r.power === maxPower);
+      $("#reflectionText").textContent =
+        `"${winner.goal}" acquired the most power in this run. Was it selected because it matters most—or because it fits the machinery available?`;
+    }
+
+    function resetAll() {
+      $("#heroIdea").value = "Grid-scale geothermal is underfunded.";
+      $("#idea").value = "Make grid-scale geothermal a competitive, widely deployed source of low-carbon power.";
+      $("#scope").value = "National";
+      $("#horizon").value = "10 years";
+      $("#beneficiaries").value = "Energy consumers, host communities, and future generations";
+      $("#constraints").value = "No covert political spending. No displacement without consent and compensation. Publish material conflicts of interest.";
+      $("#stop").value = "Dissolve if independent review finds the actor creates more social or environmental harm than the benefits it produces.";
+      $("#budget").value = "8.4";
+      $("#risk").value = "6";
+
+      const defaults = {
+        capital: true, hire: true, contracts: true, research: true, lobby: true,
+        litigate: false, media: true, subsidiaries: false, adapt: true, donate: false
+      };
+      $$("[data-cap]").forEach(input => input.checked = defaults[input.dataset.cap]);
+      $("#timeline").innerHTML = `
+        <div class="event">
+          <div class="event-year">READY</div>
+          <div class="event-body"><strong>The mandate is waiting.</strong><span>Compile the principal, then run it through time.</span></div>
+          <div class="event-tag">DORMANT</div>
+        </div>`;
+      updateStats(0, 0, 0, 0, 0);
+      state.compiled = false;
+      syncMandate();
+      drawMap();
+      renderGoals();
+      showToast("Prototype reset");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    $("#startBtn").addEventListener("click", () => compilePrincipal(true));
+    $("#compileTopBtn").addEventListener("click", () => compilePrincipal(true));
+    $("#resetBtn").addEventListener("click", resetAll);
+    $("#runBtn").addEventListener("click", runSimulation);
+    $("#reseedBtn").addEventListener("click", () => renderGoals(true));
+
+    ["heroIdea","idea","scope","horizon","beneficiaries","constraints","stop","budget","risk"].forEach(id => {
+      $("#" + id).addEventListener("input", () => {
+        syncMandate();
+        drawMap();
+        renderGoals();
+      });
+      $("#" + id).addEventListener("change", () => {
+        syncMandate();
+        drawMap();
+        renderGoals();
+      });
+    });
+
+    $$("[data-cap]").forEach(input => input.addEventListener("change", () => {
+      drawMap();
+      updateThreshold();
+      renderGoals();
+    }));
+
+    $("#heroIdea").addEventListener("keydown", e => {
+      if (e.key === "Enter") compilePrincipal(true);
+    });
+
+    syncMandate();
+    drawMap();
+    renderGoals();
+  </script>
+</body>
+</html>
